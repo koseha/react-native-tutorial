@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar'
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native'
 import { useFonts } from 'expo-font'
 import { SplashScreen, Stack } from 'expo-router'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Provider } from 'components/Provider'
 import { useTheme } from 'tamagui'
 
@@ -47,7 +48,11 @@ export default function RootLayout() {
 }
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
-  return <Provider>{children}</Provider>
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Provider>{children}</Provider>
+    </GestureHandlerRootView>
+  )
 }
 
 function RootLayoutNav() {

@@ -49,13 +49,15 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
 
   // 제스처 핸들러
   const gestureHandler = (event: any) => {
-    if (event.state === State.END && !isAnimating) {
-      const { translationX, velocityX } = event
-      
-      // 스와이프 임계값 (100px 또는 빠른 속도)
-      const threshold = 100
-      const shouldSwipe = Math.abs(translationX) > threshold || Math.abs(velocityX) > 500
-      
+
+    if (event.nativeEvent.state === State.END && !isAnimating) {
+      const { translationX, velocityX } = event.nativeEvent
+
+      // 스와이프 임계값을 낮춤 (50px 또는 빠른 속도)
+      const threshold = 50
+      const shouldSwipe = Math.abs(translationX) > threshold || Math.abs(velocityX) > 300
+
+
       if (shouldSwipe) {
         if (translationX > 0) {
           // 오른쪽으로 스와이프 (이전 달)
@@ -98,10 +100,10 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
   const calendarDays = generateCalendarDays()
 
   return (
-    <PanGestureHandler onGestureEvent={gestureHandler}>
-      <YStack 
-        flex={1} 
-        bg="$background" 
+    <PanGestureHandler onHandlerStateChange={gestureHandler}>
+      <YStack
+        flex={1}
+        bg="$background"
         p="$4"
         position="relative"
       >
@@ -127,106 +129,106 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
             />
           </YStack>
         )}
-      {/* 헤더 */}
-      <XStack
-        items="center"
-        justify="space-between"
-        mb="$4"
-        bg="gray"
-        p="$3"
-      >
-        <Button
-          size="$3"
-          circular
-          icon={<ArrowLeft size="$1" />}
-          onPress={goToPreviousMonth}
-          bg="$blue8"
-          color="white"
-        />
+        {/* 헤더 */}
+        <XStack
+          items="center"
+          justify="space-between"
+          mb="$4"
+          bg="gray"
+          p="$3"
+        >
+          <Button
+            size="$3"
+            circular
+            icon={<ArrowLeft size="$1" />}
+            onPress={goToPreviousMonth}
+            bg="$blue8"
+            color="white"
+          />
 
-        <H3 color="black">
-          {year}년 {monthNames[month]}
-        </H3>
+          <H3 color="black">
+            {year}년 {monthNames[month]}
+          </H3>
 
-        <Button
-          size="$3"
-          circular
-          icon={<ArrowRight size="$1" />}
-          onPress={goToNextMonth}
-          bg="$blue8"
-          color="white"
-        />
-      </XStack>
+          <Button
+            size="$3"
+            circular
+            icon={<ArrowRight size="$1" />}
+            onPress={goToNextMonth}
+            bg="$blue8"
+            color="white"
+          />
+        </XStack>
 
-      {/* 안내 메시지 */}
-      <Text
-        color="gray"
-        fontSize="$2"
-        mb="$3"
-      >
-        좌우 스와이프 또는 화살표 버튼으로 달을 변경할 수 있습니다
-      </Text>
+        {/* 안내 메시지 */}
+        <Text
+          color="gray"
+          fontSize="$2"
+          mb="$3"
+        >
+          좌우 스와이프 또는 화살표 버튼으로 달을 변경할 수 있습니다
+        </Text>
 
-      {/* 요일 헤더 */}
-      <XStack mb="$2">
-        {weekDays.map((day, index) => (
-          <YStack key={index} flex={1} items="center" p="$2">
-            <Text
-              fontSize="$3"
-              fontWeight="bold"
-              color={index === 0 ? 'red' : index === 6 ? 'blue' : 'gray'}
-            >
-              {day}
-            </Text>
-          </YStack>
-        ))}
-      </XStack>
+        {/* 요일 헤더 */}
+        <XStack mb="$2">
+          {weekDays.map((day, index) => (
+            <YStack key={index} flex={1} items="center" p="$2">
+              <Text
+                fontSize="$3"
+                fontWeight="bold"
+                color={index === 0 ? 'red' : index === 6 ? 'blue' : 'gray'}
+              >
+                {day}
+              </Text>
+            </YStack>
+          ))}
+        </XStack>
 
-      {/* 캘린더 그리드 */}
-      <YStack flex={1}>
-        {Array.from({ length: 6 }, (_, weekIndex) => (
-          <XStack key={weekIndex} mb="$1">
-            {Array.from({ length: 7 }, (_, dayIndex) => {
-              const dayNumber = calendarDays[weekIndex * 7 + dayIndex]
-              const isToday = dayNumber === today.getDate() &&
-                month === today.getMonth() &&
-                year === today.getFullYear()
+        {/* 캘린더 그리드 */}
+        <YStack flex={1}>
+          {Array.from({ length: 6 }, (_, weekIndex) => (
+            <XStack key={weekIndex} mb="$1">
+              {Array.from({ length: 7 }, (_, dayIndex) => {
+                const dayNumber = calendarDays[weekIndex * 7 + dayIndex]
+                const isToday = dayNumber === today.getDate() &&
+                  month === today.getMonth() &&
+                  year === today.getFullYear()
 
-              return (
-                <YStack
-                  key={dayIndex}
-                  flex={1}
-                  items="center"
-                  justify="center"
-                  p="$2"
-                  m="$1"
-                  bg={isToday ? '$blue8' : dayNumber ? 'lightgray' : 'transparent'}
-                  height={40}
-                  pressStyle={{
-                    bg: dayNumber ? '$blue6' : 'transparent',
-                    scale: 0.95
-                  }}
-                  onPress={() => {
-                    if (dayNumber && onDateSelect) {
-                      onDateSelect(new Date(year, month, dayNumber))
-                    }
-                  }}
-                >
-                  {dayNumber && (
-                    <Text
-                      fontSize="$3"
-                      color={isToday ? 'white' : 'black'}
-                      fontWeight={isToday ? 'bold' : 'normal'}
-                    >
-                      {dayNumber}
-                    </Text>
-                  )}
-                </YStack>
-              )
-            })}
-          </XStack>
-        ))}
-      </YStack>
+                return (
+                  <YStack
+                    key={dayIndex}
+                    flex={1}
+                    items="center"
+                    justify="center"
+                    p="$2"
+                    m="$1"
+                    bg={isToday ? '$blue8' : dayNumber ? 'lightgray' : 'transparent'}
+                    height={40}
+                    pressStyle={{
+                      bg: dayNumber ? '$blue6' : 'transparent',
+                      scale: 0.95
+                    }}
+                    onPress={() => {
+                      if (dayNumber && onDateSelect) {
+                        onDateSelect(new Date(year, month, dayNumber))
+                      }
+                    }}
+                  >
+                    {dayNumber && (
+                      <Text
+                        fontSize="$3"
+                        color={isToday ? 'white' : 'black'}
+                        fontWeight={isToday ? 'bold' : 'normal'}
+                      >
+                        {dayNumber}
+                      </Text>
+                    )}
+                  </YStack>
+                )
+              })}
+            </XStack>
+          ))}
+        </YStack>
       </YStack>
     </PanGestureHandler>
   )

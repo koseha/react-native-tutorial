@@ -1,6 +1,5 @@
 import { ExternalLink } from '@tamagui/lucide-icons'
 import { Anchor, Button, H2, Paragraph, XStack, YStack } from 'tamagui'
-import { ToastControl } from 'components/CurrentToast'
 import { useRouter } from 'expo-router'
 
 export default function TabOneScreen() {
@@ -17,8 +16,6 @@ export default function TabOneScreen() {
       >
         Stack Navigator 데모 시작하기
       </Button>
-
-      <ToastControl />
 
       <XStack
         items="center"

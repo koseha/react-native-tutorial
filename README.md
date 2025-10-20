@@ -12,7 +12,6 @@ React Native를 사용한 모바일 앱 개발 튜토리얼 프로젝트입니�
 - **Tab Navigation**: 하단 탭 네비게이션
 - **Stack Navigation**: 스택 네비게이션 데모
 - **Modal**: 모달 화면
-- **Toast 알림**: 커스텀 토스트 컴포넌트
 
 ### 디렉토리 구조
 
@@ -27,7 +26,6 @@ app/
 └── _layout.tsx       # 루트 레이아웃
 
 components/
-├── CurrentToast.tsx  # 토스트 컴포넌트
 └── Provider.tsx     # 컨텍스트 프로바이더
 ```
 
