@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react'
 import { ArrowLeft, ArrowRight } from '@tamagui/lucide-icons'
 import { Button, H3, XStack, YStack, Text } from 'tamagui'
+import { PanGestureHandler, State } from 'react-native-gesture-handler'
+import LottieView from 'lottie-react-native'
 
 interface GestureCalendarProps {
   onDateSelect?: (date: Date) => void
@@ -8,8 +10,8 @@ interface GestureCalendarProps {
 
 export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
-  const touchStartX = useRef<number>(0)
-  const touchStartY = useRef<number>(0)
+  const [isAnimating, setIsAnimating] = useState(false)
+  const lottieRef = useRef<LottieView>(null)
 
   const today = new Date()
   const year = currentDate.getFullYear()
@@ -25,35 +27,43 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
 
   // 이전 달로 이동
   const goToPreviousMonth = () => {
-    setCurrentDate(new Date(year, month - 1, 1))
+    if (isAnimating) return
+    setIsAnimating(true)
+    lottieRef.current?.play()
+    setTimeout(() => {
+      setCurrentDate(new Date(year, month - 1, 1))
+      setIsAnimating(false)
+    }, 500)
   }
 
   // 다음 달로 이동
   const goToNextMonth = () => {
-    setCurrentDate(new Date(year, month + 1, 1))
+    if (isAnimating) return
+    setIsAnimating(true)
+    lottieRef.current?.play()
+    setTimeout(() => {
+      setCurrentDate(new Date(year, month + 1, 1))
+      setIsAnimating(false)
+    }, 500)
   }
 
-  // 터치 시작 핸들러
-  const handleTouchStart = (event: any) => {
-    const touch = event.nativeEvent.touches[0]
-    touchStartX.current = touch.pageX
-    touchStartY.current = touch.pageY
-  }
-
-  // 터치 종료 핸들러 (스와이프 감지)
-  const handleTouchEnd = (event: any) => {
-    const touch = event.nativeEvent.changedTouches[0]
-    const deltaX = touch.pageX - touchStartX.current
-    const deltaY = touch.pageY - touchStartY.current
-
-    // 수평 스와이프가 수직 스와이프보다 클 때만 동작
-    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
-      if (deltaX > 0) {
-        // 오른쪽으로 스와이프 (이전 달)
-        goToPreviousMonth()
-      } else {
-        // 왼쪽으로 스와이프 (다음 달)
-        goToNextMonth()
+  // 제스처 핸들러
+  const gestureHandler = (event: any) => {
+    if (event.state === State.END && !isAnimating) {
+      const { translationX, velocityX } = event
+      
+      // 스와이프 임계값 (100px 또는 빠른 속도)
+      const threshold = 100
+      const shouldSwipe = Math.abs(translationX) > threshold || Math.abs(velocityX) > 500
+      
+      if (shouldSwipe) {
+        if (translationX > 0) {
+          // 오른쪽으로 스와이프 (이전 달)
+          goToPreviousMonth()
+        } else {
+          // 왼쪽으로 스와이프 (다음 달)
+          goToNextMonth()
+        }
       }
     }
   }
@@ -88,13 +98,35 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
   const calendarDays = generateCalendarDays()
 
   return (
-    <YStack
-      flex={1}
-      bg="$background"
-      p="$4"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
+    <PanGestureHandler onGestureEvent={gestureHandler}>
+      <YStack 
+        flex={1} 
+        bg="$background" 
+        p="$4"
+        position="relative"
+      >
+        {/* Lottie 애니메이션 오버레이 */}
+        {isAnimating && (
+          <YStack
+            position="absolute"
+            t={0}
+            l={0}
+            r={0}
+            b={0}
+            elevation={1000}
+            bg="rgba(255, 255, 255, 0.8)"
+            items="center"
+            justify="center"
+          >
+            <LottieView
+              ref={lottieRef}
+              source={require('../assets/animations/page-swipe.json')}
+              autoPlay={false}
+              loop={false}
+              style={{ width: 200, height: 200 }}
+            />
+          </YStack>
+        )}
       {/* 헤더 */}
       <XStack
         items="center"
@@ -195,6 +227,7 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
           </XStack>
         ))}
       </YStack>
-    </YStack>
+      </YStack>
+    </PanGestureHandler>
   )
 }
