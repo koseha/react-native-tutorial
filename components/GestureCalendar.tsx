@@ -33,7 +33,7 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
     setTimeout(() => {
       setCurrentDate(new Date(year, month - 1, 1))
       setIsAnimating(false)
-    }, 500)
+    }, 300)
   }
 
   // 다음 달로 이동
@@ -44,19 +44,17 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
     setTimeout(() => {
       setCurrentDate(new Date(year, month + 1, 1))
       setIsAnimating(false)
-    }, 500)
+    }, 300)
   }
 
   // 제스처 핸들러
   const gestureHandler = (event: any) => {
-
     if (event.nativeEvent.state === State.END && !isAnimating) {
       const { translationX, velocityX } = event.nativeEvent
 
-      // 스와이프 임계값을 낮춤 (50px 또는 빠른 속도)
+      // 스와이프 임계값
       const threshold = 50
       const shouldSwipe = Math.abs(translationX) > threshold || Math.abs(velocityX) > 300
-
 
       if (shouldSwipe) {
         if (translationX > 0) {
@@ -119,13 +117,14 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
             bg="rgba(255, 255, 255, 0.8)"
             items="center"
             justify="center"
+            zIndex={1000}
           >
             <LottieView
               ref={lottieRef}
               source={require('../assets/animations/page-swipe.json')}
               autoPlay={false}
               loop={false}
-              style={{ width: 200, height: 200 }}
+              style={{ width: 120, height: 120 }}
             />
           </YStack>
         )}
@@ -134,8 +133,9 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
           items="center"
           justify="space-between"
           mb="$4"
-          bg="gray"
+          bg="$gray2"
           p="$3"
+          borderRadius="$4"
         >
           <Button
             size="$3"
@@ -144,9 +144,11 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
             onPress={goToPreviousMonth}
             bg="$blue8"
             color="white"
+            disabled={isAnimating}
+            opacity={isAnimating ? 0.5 : 1}
           />
 
-          <H3 color="black">
+          <H3 color="$gray12">
             {year}년 {monthNames[month]}
           </H3>
 
@@ -157,6 +159,8 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
             onPress={goToNextMonth}
             bg="$blue8"
             color="white"
+            disabled={isAnimating}
+            opacity={isAnimating ? 0.5 : 1}
           />
         </XStack>
 
@@ -185,7 +189,7 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
         </XStack>
 
         {/* 캘린더 그리드 */}
-        <YStack flex={1}>
+        <YStack flex={1} opacity={isAnimating ? 0.7 : 1}>
           {Array.from({ length: 6 }, (_, weekIndex) => (
             <XStack key={weekIndex} mb="$1">
               {Array.from({ length: 7 }, (_, dayIndex) => {
@@ -202,8 +206,9 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
                     justify="center"
                     p="$2"
                     m="$1"
-                    bg={isToday ? '$blue8' : dayNumber ? 'lightgray' : 'transparent'}
+                    bg={isToday ? '$blue8' : dayNumber ? '$gray3' : 'transparent'}
                     height={40}
+                    borderRadius="$3"
                     pressStyle={{
                       bg: dayNumber ? '$blue6' : 'transparent',
                       scale: 0.95
@@ -217,7 +222,7 @@ export function GestureCalendar({ onDateSelect }: GestureCalendarProps) {
                     {dayNumber && (
                       <Text
                         fontSize="$3"
-                        color={isToday ? 'white' : 'black'}
+                        color={isToday ? 'white' : '$gray11'}
                         fontWeight={isToday ? 'bold' : 'normal'}
                       >
                         {dayNumber}
